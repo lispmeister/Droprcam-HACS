@@ -17,15 +17,17 @@ def producer_url(ip_address: str, custom_url: str | None) -> str:
     """Return the source go2rtc should pull.
 
     A blank value re-encodes the camera. The stock LIVE555 server drops
-    H.264 frame boundaries, and copying that bitstream is what makes
-    Home Assistant give up while VLC keeps the picture. A custom value
-    is used as the producer unchanged, so an existing ffmpeg source or
-    an already clean restream is not transcoded a second time.
+    H.264 frame boundaries, and its timestamps jump, so copying the
+    bitstream makes Home Assistant wait on the clock while VLC still
+    shows frames as they arrive. ``#async`` makes go2rtc stamp those
+    frames with the wall clock. A custom value is used as the producer
+    unchanged, so an existing ffmpeg source or an already clean
+    restream is not transcoded a second time.
     """
     custom = (custom_url or "").strip()
     if custom:
         return custom
-    return f"ffmpeg:{camera_stream_url(ip_address)}#video=h264"
+    return f"ffmpeg:{camera_stream_url(ip_address)}#video=h264#async"
 
 
 def source_stream_name(entry_id: str) -> str:
