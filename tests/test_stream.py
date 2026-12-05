@@ -32,11 +32,14 @@ class StreamUrlTests(unittest.TestCase):
     def test_blank_source_reencodes_the_camera(self) -> None:
         self.assertEqual(
             producer_url("192.168.1.58", None),
-            "ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async",
+            "ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async"
+            "#raw=-vf#raw=crop=1920:896:0:0",
         )
+        self.assertNotIn(" ", producer_url("192.168.1.58", None))
         self.assertEqual(
             producer_url("192.168.1.58", "  "),
-            "ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async",
+            "ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async"
+            "#raw=-vf#raw=crop=1920:896:0:0",
         )
 
     def test_custom_source_is_not_wrapped(self) -> None:

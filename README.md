@@ -4,12 +4,10 @@ This custom integration provides Home Assistant support for [Droprcam](https://g
 
 It requires Home Assistant 2026.12.0 or newer. Home Assistant's own [go2rtc](https://github.com/AlexxIT/go2rtc) server re-encodes the camera. `default_config` starts that server on Home Assistant OS and Container. Other installs need a `go2rtc` URL in `configuration.yaml`.
 
-The camera's RTSP server accepts one client. Its H.264 stream drops frame boundaries, and its timestamps jump, so Home Assistant's player waits while VLC still shows a picture. The integration registers one `ffmpeg:` producer with go2rtc (`#video=h264#async`). `#async` stamps the frames with the wall clock. On Home Assistant OS and Container, Home Assistant plays `rtsp://127.0.0.1:18554/droprcam_<id>_src`. An external go2rtc server is played from RTSP port 8554 on the same host as its API. Live view, stills, and `camera.record` all use that restream. Do not also open `rtsp://<camera_ip>/stream1` in VLC while Home Assistant is using the camera. That second session is the one the camera cannot serve.
-
-A custom RTSP URL replaces the producer and is passed to go2rtc unchanged. Leave it blank for the re-encoded camera stream.
+The camera's RTSP server accepts one client. Its H.264 stream drops frame boundaries, and its timestamps jump, so Home Assistant's player waits while VLC still shows a picture. On Home Assistant OS and Container, Home Assistant plays `rtsp://127.0.0.1:18554/droprcam_<id>_src`. An external go2rtc server is played from RTSP port 8554 on the same host as its API. Live view, stills, and `camera.record` all use that restream. Close any other viewer, including VLC, before opening the camera in Home Assistant. That second session is the one the camera cannot serve.
 
 ## Features
-- **Camera:** Plays the go2rtc re-encode of `rtsp://<camera_ip>/stream1`.
+- **Camera:** Plays the go2rtc re-encode of `rtsp://<camera_ip>/stream1`, cropped to 1920×896.
 - **Switch:** Provides a toggle for Night Vision (flips IR cut filter and turns on IR LEDs).
 - **Light:** Provides control over the front Status LED ring (Blue, Yellow, Red, White).
 
@@ -21,4 +19,23 @@ Add this repository to your HACS custom repositories list.
 Then install the "Droprcam" integration and restart Home Assistant.
 
 ## Configuration
-Go to **Settings** -> **Devices & Services** and click **Add Integration**. Search for "Droprcam" and provide your camera's IP address.
+
+1. Go to **Settings** → **Devices & Services** → **Add Integration**.
+2. Search for **Droprcam** and enter the camera's IP address. Setup checks that TCP port 554 accepts a connection.
+3. Leave **Custom RTSP URL** blank. The integration then registers this go2rtc source, with the camera IP filled in:
+
+```text
+ffmpeg:rtsp://<camera_ip>/stream1#video=h264#async#raw=-vf#raw=crop=1920:896:0:0
+```
+
+For the camera at 192.168.1.58 the source is:
+
+```text
+ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async#raw=-vf#raw=crop=1920:896:0:0
+```
+
+A value in **Custom RTSP URL** is sent to go2rtc unchanged and replaces the source above. Paste that same string when you want to set it explicitly. The string has no spaces. `#raw=-vf` and `#raw=crop=1920:896:0:0` are two ffmpeg arguments, `-vf` and `crop=1920:896:0:0`. Writing them as one value with a space, `#raw=-vf crop=1920:896:0:0`, makes the source fail.
+
+`#video=h264` re-encodes on the Home Assistant host. `#async` stamps each frame with the wall clock so the player advances. The crop keeps the top 1920×896 and drops the smeared rows the encoder does not finish.
+
+To change the source later, open the Droprcam integration and choose **Configure**. Clear the field to return to the built-in source.
