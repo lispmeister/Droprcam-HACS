@@ -1,8 +1,30 @@
 """Constants for the Droprcam integration."""
 
+from dataclasses import dataclass
+
+from aiohttp import ClientSession
+from homeassistant.config_entries import ConfigEntry
+
 DOMAIN = "droprcam"
 
 CONF_IP_ADDRESS = "ip_address"
 CONF_RTSP_URL = "rtsp_url"
 DEFAULT_HTTP_PORT = 8080
 DEFAULT_RTSP_PORT = 554
+GO2RTC_DOMAIN = "go2rtc"
+
+
+@dataclass(slots=True)
+class DroprcamData:
+    """Runtime data for one configured camera."""
+
+    ip_address: str
+    # RTSP URL Home Assistant plays. This is the go2rtc restream.
+    stream_source: str
+    # go2rtc stream that pulls and re-encodes the camera.
+    go2rtc_stream: str
+    api_url: str
+    session: ClientSession
+
+
+type DroprcamConfigEntry = ConfigEntry[DroprcamData]

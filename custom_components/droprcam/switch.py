@@ -3,21 +3,22 @@ import logging
 import aiohttp
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 
-from .const import DOMAIN, DEFAULT_HTTP_PORT
+from .const import DOMAIN, DEFAULT_HTTP_PORT, DroprcamConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(
-    hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
+    hass: HomeAssistant,
+    entry: DroprcamConfigEntry,
+    async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the Droprcam switch from a config entry."""
-    ip_address = hass.data[DOMAIN][entry.entry_id]["ip_address"]
+    ip_address = entry.runtime_data.ip_address
     session = async_get_clientsession(hass)
     
     async_add_entities([DroprcamNightVisionSwitch(entry.entry_id, ip_address, session)])

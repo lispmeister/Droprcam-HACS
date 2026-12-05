@@ -5,11 +5,11 @@
     "@weegeeday"
   ],
   "config_flow": true,
-  "dependencies": [],
-  "documentation": "https://github.com/Droprcam/Droprcam-HACS",
+  "dependencies": ["go2rtc"],
+  "documentation": "https://github.com/weegeeday/Droprcam-HACS",
   "integration_type": "device",
-  "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/Droprcam/Droprcam-HACS/issues",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/weegeeday/Droprcam-HACS/issues",
   "requirements": [],
-  "version": "1.0.0"
+  "version": "1.1.0"
 }
