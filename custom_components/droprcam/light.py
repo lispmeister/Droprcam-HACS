@@ -36,8 +36,8 @@ class DroprcamStatusLED(LightEntity):
         self._attr_supported_color_modes = {ColorMode.ONOFF}
         self._attr_color_mode = ColorMode.ONOFF
         self._attr_supported_features = LightEntityFeature.EFFECT
-        self._attr_effect_list = ["blue", "yellow", "red", "white"]
-        self._attr_effect = "white"
+        self._attr_effect_list = ["blue", "yellow", "red"]
+        self._attr_effect = "blue"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
             name=f"Droprcam ({ip_address})",
