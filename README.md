@@ -1,6 +1,13 @@
 # Droprcam Custom Integration
 
-This custom integration provides Home Assistant support for [Droprcam](https://github.com/weegeeday/Droprcam).
+[![HACS validation](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml)
+[![hassfest](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml)
+[![Latest release](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS)](https://github.com/lispmeister/Droprcam-HACS/releases/latest)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/language-Python-3776AB?logo=python&logoColor=white)](custom_components/droprcam/)
+[![Changelog](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS?label=changelog&color=orange)](CHANGELOG.md)
+
+This custom integration provides Home Assistant support for [Droprcam](https://github.com/lispmeister/Droprcam).
 
 It requires Home Assistant 2026.12.0 or newer. Home Assistant's own [go2rtc](https://github.com/AlexxIT/go2rtc) server re-encodes the camera. `default_config` starts that server on Home Assistant OS and Container. Other installs need a `go2rtc` URL in `configuration.yaml`.
 
@@ -13,10 +20,10 @@ The camera's RTSP server accepts one client. Its H.264 stream drops frame bounda
 
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=weegeeday&repository=Droprcam-HACS&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lispmeister&repository=Droprcam-HACS&category=integration)
 
 Add this repository to your HACS custom repositories list.
-Then install the "Droprcam" integration and restart Home Assistant.
+Then install the "Droprcam" integration and restart Home Assistant. For an existing installation from this fork, install the offered HACS update and restart Home Assistant. Your configured camera and entities carry over.
 
 ## Configuration
 
