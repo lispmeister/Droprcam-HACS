@@ -1,0 +1,6 @@
+homeassistant==2026.12.0
+go2rtc-client==0.4.0
+# Imported by Home Assistant’s camera and stream components.
+av==19.0.2
+numpy>=2.3.2,<3
+PyTurboJPEG==1.8.3

@@ -17,7 +17,7 @@ The camera's RTSP server accepts one client. Its H.264 stream drops frame bounda
 ## Features
 - **Camera:** Plays the go2rtc re-encode of `rtsp://<camera_ip>/stream1`, cropped to 1920×896.
 - **Switch:** Provides a toggle for Night Vision (flips IR cut filter and turns on IR LEDs).
-- **Light:** Controls the front status LED. Blue is the default, with yellow and red also available.
+- **Light:** Controls the front status LED. On integration startup or reload, the light turns blue as soon as go2rtc returns its first snapshot, even with no viewer. A manual off or color selection takes precedence for the rest of that integration session. Yellow and red are also available.
 
 ## Installation
 
