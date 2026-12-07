@@ -1,6 +1,7 @@
 {
   "domain": "droprcam",
   "name": "Droprcam",
+  "categories": ["security_safety.cameras"],
   "codeowners": [
     "@weegeeday"
   ],
@@ -9,7 +10,7 @@
   "documentation": "https://github.com/lispmeister/Droprcam-HACS",
   "integration_type": "device",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/weegeeday/Droprcam-HACS/issues",
+  "issue_tracker": "https://github.com/lispmeister/Droprcam-HACS/issues",
   "requirements": [],
   "version": "1.1.1"
 }

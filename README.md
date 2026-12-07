@@ -1,5 +1,6 @@
 # Droprcam Custom Integration
 
+[![Tests](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml)
 [![HACS validation](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml)
 [![hassfest](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml)
 [![Latest release](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS)](https://github.com/lispmeister/Droprcam-HACS/releases/latest)

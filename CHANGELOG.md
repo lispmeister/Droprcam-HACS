@@ -16,4 +16,4 @@ First release of the Droprcam-HACS fork. Requires Home Assistant 2026.12.0 or la
 
 ### Installation and documentation
 
-- Updated the HACS installation link to open this fork. Added README badges for both validation workflows, the latest release, license, language, and changelog.
+- Updated the HACS installation link to open this fork. GitHub Actions now runs the Python stream tests on pushes and pull requests. Added README badges for the tests, both validation workflows, the latest release, license, language, and changelog.

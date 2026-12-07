@@ -9,7 +9,7 @@
           "rtsp_url": "Custom RTSP URL"
         },
         "data_description": {
-          "rtsp_url": "Leave blank to re-encode rtsp://<ip>/stream1 through go2rtc. Set this only to replace that source. A value is passed to go2rtc unchanged, so use an ffmpeg: URL when that source also needs re-encoding."
+          "rtsp_url": "Leave blank to re-encode the camera’s /stream1 feed through go2rtc. Set this only to replace that source. A value is passed to go2rtc unchanged, so use an ffmpeg: URL when that source also needs re-encoding."
         }
       }
     },
@@ -29,7 +29,7 @@
           "rtsp_url": "Custom RTSP URL"
         },
         "data_description": {
-          "rtsp_url": "Leave blank to re-encode rtsp://<ip>/stream1 through go2rtc. Set this only to replace that source. A value is passed to go2rtc unchanged, so use an ffmpeg: URL when that source also needs re-encoding."
+          "rtsp_url": "Leave blank to re-encode the camera’s /stream1 feed through go2rtc. Set this only to replace that source. A value is passed to go2rtc unchanged, so use an ffmpeg: URL when that source also needs re-encoding."
         }
       }
     }

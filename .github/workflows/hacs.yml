@@ -6,7 +6,12 @@ on:
   pull_request:
     branches:
       - main
+  release:
+    types: [published]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate:
@@ -18,3 +23,4 @@ jobs:
         uses: hacs/action@main
         with:
           category: integration
+          comment: false
