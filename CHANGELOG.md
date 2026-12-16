@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.3 (unreleased)
+
+- Added a **Camera model** setting to setup and the Configure dialog. It defaults to **Dropcam HD (default)**, which uses the upstream playback, status LED effects (including white), and setup, and needs no go2rtc server. **Dropcam Pro v3** selects the go2rtc playback with the 1920×896 crop, wall-clock timestamps, and the automatic blue status LED.
+- `hacs.json` requires Home Assistant 2024.1.0 again. go2rtc and Home Assistant 2026.12.0 or later are needed only for the Dropcam Pro v3 playback.
+- Cameras set up with an earlier 1.1.x release of this fork have no model saved, so they use the Dropcam HD behavior until **Dropcam Pro v3** is selected under **Configure**.
+- The options dialog works on Home Assistant 2026.12, where `OptionsFlow.config_entry` is read-only.
+- Pro v3 has been tested on hardware. Dropcam HD behavior was checked by comparing the code with upstream and by unit tests, not on an HD camera.
+
 ## v1.1.2 (2026-12-07)
 
 - On integration startup or reload, the status light requests a snapshot from the configured go2rtc feed. When the first JPEG arrives, it turns the camera LED blue and shows **on** in Home Assistant after the camera acknowledges the command. This works even with no viewer open.
