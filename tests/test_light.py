@@ -8,7 +8,7 @@ import aiohttp
 from go2rtc_client import Go2RtcRestClient
 
 from custom_components.droprcam.const import DroprcamData
-from custom_components.droprcam.light import DroprcamStatusLED
+from custom_components.droprcam.pro_v3_light import DroprcamStatusLED
 
 
 JPEG = b"\xff\xd8\xff\xd9"
@@ -46,7 +46,7 @@ class StatusLEDTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_led_request_is_retried(self):
         self.snapshot.return_value = JPEG
         self.response.status = 503
-        with self.assertLogs("custom_components.droprcam.light", level="WARNING"):
+        with self.assertLogs("custom_components.droprcam.pro_v3_light", level="WARNING"):
             await self.light.async_update()
         self.assertFalse(self.light.is_on)
         self.response.status = 200

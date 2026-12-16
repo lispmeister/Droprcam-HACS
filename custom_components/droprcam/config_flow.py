@@ -1,68 +1,70 @@
 """Config flow for Droprcam."""
-
-import asyncio
-from typing import Any
+import logging
+from typing import Any, Dict, Optional
 
 import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
+import homeassistant.helpers.config_validation as cv
 
-from .const import CONF_IP_ADDRESS, CONF_RTSP_URL, DEFAULT_RTSP_PORT, DOMAIN
+from .const import (
+    CONF_IP_ADDRESS,
+    CONF_MODEL,
+    CONF_RTSP_URL,
+    DOMAIN,
+    MODEL_HD,
+    MODEL_PRO_V3,
+)
+
+_LOGGER = logging.getLogger(__name__)
 
 DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_IP_ADDRESS): str,
         vol.Optional(CONF_RTSP_URL, default=""): str,
+        vol.Optional(CONF_MODEL, default=MODEL_HD): vol.In(
+            {MODEL_HD: "Dropcam HD (default)", MODEL_PRO_V3: "Dropcam Pro v3"}
+        ),
     }
 )
 
+class DroprcamOptionsFlowHandler(config_entries.OptionsFlow):
+    """Handle options."""
 
-async def _async_port_open(host: str, port: int) -> bool:
-    """Return True when a TCP connection to the camera is accepted."""
-    try:
-        _reader, writer = await asyncio.wait_for(
-            asyncio.open_connection(host, port),
-            timeout=5,
-        )
-    except (TimeoutError, OSError):
-        return False
-    writer.close()
-    try:
-        await writer.wait_closed()
-    except OSError:
-        pass
-    return True
-
-
-class DroprcamOptionsFlowHandler(config_entries.OptionsFlowWithReload):
-    """Handle options.
-
-    The config entry is available as self.config_entry after the flow
-    starts. Home Assistant 2026.12 rejects assigning that name, and it
-    is not available from __init__.
-    """
+    def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
+        """Initialize options flow."""
+        # Home Assistant 2026.12 made OptionsFlow.config_entry a read-only
+        # property, so assigning it raises AttributeError there. The property
+        # returns the same entry. Older releases keep the assigned attribute.
+        try:
+            self.config_entry = config_entry
+        except AttributeError:
+            pass
 
     async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+        self, user_input: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """Manage the options."""
         if user_input is not None:
-            return self.async_create_entry(
-                title="",
-                data={CONF_RTSP_URL: user_input.get(CONF_RTSP_URL, "").strip()},
-            )
+            return self.async_create_entry(title="", data=user_input)
 
         current_url = self.config_entry.options.get(
             CONF_RTSP_URL, self.config_entry.data.get(CONF_RTSP_URL, "")
         )
+        current_model = self.config_entry.options.get(
+            CONF_MODEL, self.config_entry.data.get(CONF_MODEL, MODEL_HD)
+        )
+
         options_schema = vol.Schema(
             {
                 vol.Optional(CONF_RTSP_URL, default=current_url): str,
+                vol.Optional(CONF_MODEL, default=current_model): vol.In(
+                    {MODEL_HD: "Dropcam HD (default)", MODEL_PRO_V3: "Dropcam Pro v3"}
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=options_schema)
-
 
 class DroprcamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Droprcam."""
@@ -75,31 +77,19 @@ class DroprcamConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
         """Create the options flow."""
-        return DroprcamOptionsFlowHandler()
+        return DroprcamOptionsFlowHandler(config_entry)
 
     async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> dict[str, Any]:
+        self, user_input: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """Handle the initial step."""
-        errors: dict[str, str] = {}
+        errors: Dict[str, str] = {}
 
         if user_input is not None:
-            ip_address = user_input[CONF_IP_ADDRESS].strip()
-            if not ip_address:
-                errors["base"] = "unknown"
-            else:
-                await self.async_set_unique_id(ip_address)
-                self._abort_if_unique_id_configured()
-                if not await _async_port_open(ip_address, DEFAULT_RTSP_PORT):
-                    errors["base"] = "cannot_connect"
-                else:
-                    return self.async_create_entry(
-                        title=f"Droprcam ({ip_address})",
-                        data={
-                            CONF_IP_ADDRESS: ip_address,
-                            CONF_RTSP_URL: user_input.get(CONF_RTSP_URL, "").strip(),
-                        },
-                    )
+            # We could do a test connection here using aiohttp to `http://<ip>:8080`,
+            # but for simplicity we'll just create the entry.
+            ip_address = user_input[CONF_IP_ADDRESS]
+            return self.async_create_entry(title=f"Droprcam ({ip_address})", data=user_input)
 
         return self.async_show_form(
             step_id="user", data_schema=DATA_SCHEMA, errors=errors

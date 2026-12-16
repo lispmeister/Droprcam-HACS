@@ -1,16 +1,16 @@
 {
   "domain": "droprcam",
   "name": "Droprcam",
-  "categories": ["security_safety.cameras"],
   "codeowners": [
     "@weegeeday"
   ],
   "config_flow": true,
-  "dependencies": ["go2rtc"],
-  "documentation": "https://github.com/lispmeister/Droprcam-HACS",
+  "dependencies": [],
+  "after_dependencies": ["go2rtc"],
+  "documentation": "https://github.com/Droprcam/Droprcam-HACS",
   "integration_type": "device",
-  "iot_class": "local_push",
-  "issue_tracker": "https://github.com/lispmeister/Droprcam-HACS/issues",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/Droprcam/Droprcam-HACS/issues",
   "requirements": [],
-  "version": "1.1.2"
+  "version": "1.1.3"
 }
