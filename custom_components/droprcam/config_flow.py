@@ -1,12 +1,10 @@
 """Config flow for Droprcam."""
-import logging
 from typing import Any, Dict, Optional
 
 import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.core import callback
-import homeassistant.helpers.config_validation as cv
 
 from .const import (
     CONF_IP_ADDRESS,
@@ -16,8 +14,6 @@ from .const import (
     MODEL_HD,
     MODEL_PRO_V3,
 )
-
-_LOGGER = logging.getLogger(__name__)
 
 DATA_SCHEMA = vol.Schema(
     {
@@ -34,13 +30,7 @@ class DroprcamOptionsFlowHandler(config_entries.OptionsFlow):
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""
-        # Home Assistant 2026.12 made OptionsFlow.config_entry a read-only
-        # property, so assigning it raises AttributeError there. The property
-        # returns the same entry. Older releases keep the assigned attribute.
-        try:
-            self.config_entry = config_entry
-        except AttributeError:
-            pass
+        self._entry = config_entry
 
     async def async_step_init(
         self, user_input: Optional[Dict[str, Any]] = None
@@ -49,11 +39,11 @@ class DroprcamOptionsFlowHandler(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        current_url = self.config_entry.options.get(
-            CONF_RTSP_URL, self.config_entry.data.get(CONF_RTSP_URL, "")
+        current_url = self._entry.options.get(
+            CONF_RTSP_URL, self._entry.data.get(CONF_RTSP_URL, "")
         )
-        current_model = self.config_entry.options.get(
-            CONF_MODEL, self.config_entry.data.get(CONF_MODEL, MODEL_HD)
+        current_model = self._entry.options.get(
+            CONF_MODEL, self._entry.data.get(CONF_MODEL, MODEL_HD)
         )
 
         options_schema = vol.Schema(

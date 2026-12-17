@@ -58,7 +58,7 @@ class DroprcamCamera(Camera):
         client = Go2RtcRestClient(data.session, data.api_url)
         try:
             return await client.get_jpeg_snapshot(data.go2rtc_stream, width, height)
-        except (ClientError, Go2RtcClientError):
+        except (ClientError, Go2RtcClientError, TimeoutError):
             _LOGGER.debug(
                 "Could not grab a still from go2rtc stream %s",
                 data.go2rtc_stream,

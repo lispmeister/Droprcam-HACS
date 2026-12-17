@@ -1,4 +1,5 @@
 """Light platform for Droprcam."""
+from importlib import import_module
 import logging
 import aiohttp
 
@@ -18,9 +19,10 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Droprcam light from a config entry."""
     if is_pro_v3(entry):
-        from .pro_v3_light import async_setup_entry as async_setup_pro_v3
-
-        await async_setup_pro_v3(hass, entry, async_add_entities)
+        platform = await hass.async_add_executor_job(
+            import_module, f"{__package__}.pro_v3_light"
+        )
+        await platform.async_setup_entry(hass, entry, async_add_entities)
         return
 
     ip_address = hass.data[DOMAIN][entry.entry_id]["ip_address"]

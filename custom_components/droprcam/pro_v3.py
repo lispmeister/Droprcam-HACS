@@ -9,11 +9,11 @@ from aiohttp import ClientError, ClientSession
 from go2rtc_client import Go2RtcRestClient
 from go2rtc_client.exceptions import Go2RtcClientError
 from homeassistant.components.go2rtc.const import HA_MANAGED_URL
-from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryError, ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady
 from yarl import URL
 
+from . import PLATFORMS
 from .const import (
     CONF_IP_ADDRESS,
     CONF_RTSP_URL,
@@ -24,8 +24,6 @@ from .const import (
 from .stream import playback_rtsp_url, producer_url, source_stream_name
 
 _LOGGER = logging.getLogger(__name__)
-
-PLATFORMS = [Platform.CAMERA, Platform.SWITCH, Platform.LIGHT]
 
 
 def _go2rtc_connection(hass: HomeAssistant) -> tuple[str, ClientSession]:
@@ -52,27 +50,25 @@ async def _async_register_stream(
     """Register the camera producer. PUT replaces an existing name."""
     try:
         await client.streams.add(stream_name, source)
-    except (ClientError, Go2RtcClientError) as err:
+    except (ClientError, Go2RtcClientError, TimeoutError) as err:
         _LOGGER.debug("go2rtc rejected stream %s", stream_name, exc_info=True)
         raise ConfigEntryNotReady(
             "Could not register the camera stream with go2rtc"
         ) from err
 
 
-async def _async_remove_stream(data: DroprcamData) -> None:
+async def async_remove_stream(data: DroprcamData) -> None:
     """Drop the producer so the camera's single RTSP session is released."""
     url = URL(data.api_url).with_path("/api/streams")
     try:
-        async with data.session.delete(url, params={"src": data.go2rtc_stream}) as resp:
+        async with data.session.delete(url, params={"src": data.go2rtc_stream}, timeout=10) as resp:
             if resp.status >= 400 and resp.status != 404:
-                body = await resp.text()
                 _LOGGER.warning(
-                    "Could not remove go2rtc stream %s: %s %s",
+                    "Could not remove go2rtc stream %s: HTTP %s",
                     data.go2rtc_stream,
                     resp.status,
-                    body,
                 )
-    except ClientError:
+    except (ClientError, TimeoutError):
         _LOGGER.warning(
             "Could not remove go2rtc stream %s", data.go2rtc_stream, exc_info=True
         )
@@ -112,13 +108,5 @@ async def async_setup_pro_v3(hass: HomeAssistant, entry: DroprcamConfigEntry) ->
     try:
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except Exception:
-        await _async_remove_stream(entry.runtime_data)
+        await async_remove_stream(entry.runtime_data)
         raise
-
-
-async def async_unload_pro_v3(hass: HomeAssistant, entry: DroprcamConfigEntry) -> None:
-    """Unload a config entry and release the go2rtc producer."""
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-    if not unload_ok:
-        raise ConfigEntryError("Failed to unload Droprcam")
-    await _async_remove_stream(entry.runtime_data)

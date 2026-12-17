@@ -1,20 +1,20 @@
 # Droprcam Custom Integration
 
-[![Tests](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml)
-[![HACS validation](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml)
-[![hassfest](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml)
-[![Latest release](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS)](https://github.com/lispmeister/Droprcam-HACS/releases/latest)
+[![Tests](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/tests.yml)
+[![HACS validation](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hacs.yml)
+[![hassfest](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hassfest.yaml)
+[![Latest release](https://img.shields.io/github/v/release/weegeeday/Droprcam-HACS)](https://github.com/weegeeday/Droprcam-HACS/releases/latest)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/language-Python-3776AB?logo=python&logoColor=white)](custom_components/droprcam/)
-[![Changelog](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS?label=changelog&color=orange)](CHANGELOG.md)
+[![Changelog](https://img.shields.io/github/v/release/weegeeday/Droprcam-HACS?label=changelog&color=orange)](CHANGELOG.md)
 
-This custom integration provides Home Assistant support for [Droprcam](https://github.com/lispmeister/Droprcam).
+This custom integration provides Home Assistant support for [Droprcam](https://github.com/weegeeday/Droprcam).
 
-The integration has a **Camera model** setting. It defaults to **Dropcam HD (default)**, which behaves like the upstream Droprcam-HACS integration and plays the camera's RTSP stream directly. Choose **Dropcam Pro v3** to use the Pro v3 playback described below. Cameras set up with an earlier 1.1.x release of this fork have no model saved, so they use the Dropcam HD behavior until **Dropcam Pro v3** is selected under **Configure**.
+The integration has a **Camera model** setting. It defaults to **Dropcam HD (default)**, which behaves like the upstream Droprcam-HACS integration and plays the camera's RTSP stream directly. Choose **Dropcam Pro v3** to use the Pro v3 playback described below. Cameras set up with an earlier release without this option have no model saved, so they use the Dropcam HD behavior until **Dropcam Pro v3** is selected under **Configure**.
 
 The default works with Home Assistant 2024.1.0 or newer. The Dropcam Pro v3 playback uses Home Assistant's own [go2rtc](https://github.com/AlexxIT/go2rtc) server to re-encode the camera, which requires Home Assistant 2026.12.0 or newer. `default_config` starts that server on Home Assistant OS and Container. Other installs need a `go2rtc` URL in `configuration.yaml`.
 
-On a Dropcam Pro v3, the camera's RTSP server accepts one client. Its H.264 stream drops frame boundaries, and its timestamps jump, so Home Assistant's player waits while VLC still shows a picture. On Home Assistant OS and Container, Home Assistant plays `rtsp://127.0.0.1:18554/droprcam_<id>_src`. An external go2rtc server is played from RTSP port 8554 on the same host as its API. Live view, stills, and `camera.record` all use that restream. Close any other viewer, including VLC, before opening the camera in Home Assistant. That second session is the one the camera cannot serve.
+The stock Pro v3 RTSP server accepts one client. Its H.264 stream drops frame boundaries, and its timestamps jump, so Home Assistant's player waits while VLC still shows a picture. On Home Assistant OS and Container, Home Assistant plays `rtsp://127.0.0.1:18554/droprcam_<id>_src`. An external go2rtc server is played from RTSP port 8554 on the same host as its API. Live view, stills, and `camera.record` all use that restream. Close other viewers when using the stock server. The newer Droprcam Pro v3 daemon supports multiple viewers. To keep all 1080 rows from a clean feed, set **Custom RTSP URL** to `rtsp://<camera_ip>/stream1` to skip re-encoding and cropping.
 
 ## Features
 - **Camera:** With the default Dropcam HD model, provides the `rtsp://<camera_ip>/stream1` video stream directly, as upstream does. With **Dropcam Pro v3** selected, plays the go2rtc re-encode of `rtsp://<camera_ip>/stream1`, cropped to 1920×896.
@@ -23,10 +23,10 @@ On a Dropcam Pro v3, the camera's RTSP server accepts one client. Its H.264 stre
 
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lispmeister&repository=Droprcam-HACS&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=weegeeday&repository=Droprcam-HACS&category=integration)
 
 Add this repository to your HACS custom repositories list.
-Then install the "Droprcam" integration and restart Home Assistant. For an existing installation from this fork, install the offered HACS update and restart Home Assistant. Your configured camera and entities carry over.
+Then install the "Droprcam" integration and restart Home Assistant. Your configured camera and entities carry over.
 
 ## Configuration
 
