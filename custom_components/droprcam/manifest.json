@@ -1,12 +1,12 @@
 {
   "domain": "droprcam",
   "name": "Droprcam",
+  "after_dependencies": ["go2rtc"],
   "codeowners": [
     "@weegeeday"
   ],
   "config_flow": true,
   "dependencies": [],
-  "after_dependencies": ["go2rtc"],
   "documentation": "https://github.com/Droprcam/Droprcam-HACS",
   "integration_type": "device",
   "iot_class": "local_polling",
