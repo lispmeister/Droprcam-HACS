@@ -2,12 +2,23 @@
 
 ## v1.1.3 (2026-12-17)
 
-- Changing the model or source reloads either profile and releases the previous profile’s stream. Pro v3 retries setup when go2rtc is unavailable.
-- Added a **Camera model** setting to setup and the Configure dialog. It defaults to **Dropcam HD (default)**, which uses the upstream playback, status LED effects (including white), and setup, and needs no go2rtc server. **Dropcam Pro v3** selects the go2rtc playback with the 1920×896 crop, wall-clock timestamps, and the automatic blue status LED.
-- `hacs.json` requires Home Assistant 2024.1.0 again. go2rtc and Home Assistant 2026.12.0 or later are needed only for the Dropcam Pro v3 playback.
-- Cameras set up with an earlier 1.1.x release of this fork have no model saved, so they use the Dropcam HD behavior until **Dropcam Pro v3** is selected under **Configure**.
-- The options dialog works on Home Assistant 2026.12, where `OptionsFlow.config_entry` is read-only.
-- Pro v3 has been tested on hardware. Dropcam HD behavior was checked by comparing the code with upstream and by unit tests, not on an HD camera.
+### Upgrading
+
+Update Droprcam in HACS and restart Home Assistant. Your configured cameras and entities carry over.
+
+- **Pro v3 users on v1.1.1 or v1.1.2** should select **Dropcam Pro v3** under **Settings → Devices & services → Droprcam → Configure** after restarting. Earlier stable versions did not save a model, so these entries default to **Dropcam HD**.
+- **Beta users** keep the model and custom URL they saved in v1.1.3-beta.1.
+
+### Camera models and playback
+
+- Added **Camera model** to setup and **Configure**. **Dropcam HD** is the default. It plays RTSP directly, supports the white LED effect and works on Home Assistant 2024.1.0 or later without go2rtc.
+- **Dropcam Pro v3** requires Home Assistant 2026.12.0 or later and go2rtc. Leave **Custom RTSP URL** blank to use the 1920×896 re-encode with wall-clock timestamps. For a clean 1080p feed from the newer daemon, enter `rtsp://<camera_ip>/stream1` to skip re-encoding and cropping. The LED turns blue after the first snapshot unless you have already set it manually.
+- Changing the model or source reloads either profile and releases the previous stream. Pro v3 retries setup when go2rtc is unavailable.
+- Fixed the options dialog on Home Assistant 2026.12, where `OptionsFlow.config_entry` is read-only.
+
+### Verification
+
+We confirmed Pro v3 live video in Home Assistant before and after reloading the integration while another RTSP viewer stayed connected. We checked the HD profile against upstream and ran automated tests. Physical HD testing remains outstanding.
 
 ## v1.1.2 (2026-12-07)
 
