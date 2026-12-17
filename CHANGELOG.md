@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.1.3 (unreleased)
+## v1.1.3 (2026-12-17)
 
 - Changing the model or source reloads either profile and releases the previous profile’s stream. Pro v3 retries setup when go2rtc is unavailable.
 - Added a **Camera model** setting to setup and the Configure dialog. It defaults to **Dropcam HD (default)**, which uses the upstream playback, status LED effects (including white), and setup, and needs no go2rtc server. **Dropcam Pro v3** selects the go2rtc playback with the 1920×896 crop, wall-clock timestamps, and the automatic blue status LED.

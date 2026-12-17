@@ -1,14 +1,14 @@
 # Droprcam Custom Integration
 
-[![Tests](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/tests.yml)
-[![HACS validation](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hacs.yml)
-[![hassfest](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/weegeeday/Droprcam-HACS/actions/workflows/hassfest.yaml)
-[![Latest release](https://img.shields.io/github/v/release/weegeeday/Droprcam-HACS)](https://github.com/weegeeday/Droprcam-HACS/releases/latest)
+[![Tests](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/tests.yml)
+[![HACS validation](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hacs.yml)
+[![hassfest](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml/badge.svg?branch=main)](https://github.com/lispmeister/Droprcam-HACS/actions/workflows/hassfest.yaml)
+[![Latest release](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS)](https://github.com/lispmeister/Droprcam-HACS/releases/latest)
 [![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/language-Python-3776AB?logo=python&logoColor=white)](custom_components/droprcam/)
-[![Changelog](https://img.shields.io/github/v/release/weegeeday/Droprcam-HACS?label=changelog&color=orange)](CHANGELOG.md)
+[![Changelog](https://img.shields.io/github/v/release/lispmeister/Droprcam-HACS?label=changelog&color=orange)](CHANGELOG.md)
 
-This custom integration provides Home Assistant support for [Droprcam](https://github.com/weegeeday/Droprcam).
+This custom integration provides Home Assistant support for [Droprcam](https://github.com/lispmeister/Droprcam).
 
 The integration has a **Camera model** setting. It defaults to **Dropcam HD (default)**, which behaves like the upstream Droprcam-HACS integration and plays the camera's RTSP stream directly. Choose **Dropcam Pro v3** to use the Pro v3 playback described below. Cameras set up with an earlier release without this option have no model saved, so they use the Dropcam HD behavior until **Dropcam Pro v3** is selected under **Configure**.
 
@@ -23,7 +23,7 @@ The stock Pro v3 RTSP server accepts one client. Its H.264 stream drops frame bo
 
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=weegeeday&repository=Droprcam-HACS&category=integration)
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lispmeister&repository=Droprcam-HACS&category=integration)
 
 Add this repository to your HACS custom repositories list.
 Then install the "Droprcam" integration and restart Home Assistant. Your configured camera and entities carry over.
