@@ -1,7 +1,6 @@
 {
   "domain": "droprcam",
   "name": "Droprcam",
-  "after_dependencies": ["go2rtc"],
   "codeowners": [
     "@weegeeday"
   ],

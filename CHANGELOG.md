@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Release active recordings and cancel pending WebRTC offers when a camera is removed. Keep Home Assistant's provider selection.
+- Clean up unacknowledged go2rtc registrations and raise a repair notice if the HTTP session closes before cleanup.
+- Report manual camera control failures to automations. Night vision starts unknown until a command succeeds.
+
+- Discard playback and LED work that finishes during removal. Retry transient go2rtc deletion errors before reload and report any producer left behind.
+- Validate stored hosts and model-specific URLs at setup. The Configure dialog can correct the camera address.
+
+- Restore missing Pro streams after a go2rtc restart and keep source credentials out of integration error traces.
+- Clean up failed or cancelled setup and stop preloaded playback on removal. Saving a corrected model triggers reload even if Pro setup failed.
+- Check model and source compatibility in both forms. Test the HD profile on Home Assistant 2024.1 without go2rtc.
+- Start automatic Pro LED checks only after the entity is enabled and added. Reject unsupported effects without changing state.
+
 ## v1.1.3 (2026-12-17)
 
 ### Upgrading

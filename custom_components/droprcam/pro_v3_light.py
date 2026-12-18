@@ -4,16 +4,17 @@ import asyncio
 import logging
 
 import aiohttp
-from go2rtc_client import Go2RtcRestClient
-from go2rtc_client.exceptions import Go2RtcClientError
 
 from homeassistant.components.light import ATTR_EFFECT, ColorMode, LightEntity, LightEntityFeature
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DEFAULT_HTTP_PORT, DOMAIN, DroprcamConfigEntry, DroprcamData
+from .const import DOMAIN, DroprcamConfigEntry, DroprcamData
+from .controls import async_send_control
+from .pro_v3 import async_snapshot
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,7 +26,7 @@ async def async_setup_entry(
 ) -> None:
     """Set up the Droprcam light from a config entry."""
     led = DroprcamStatusLED(entry.entry_id, entry.runtime_data, async_get_clientsession(hass))
-    async_add_entities([led], update_before_add=True)
+    async_add_entities([led])
 
 
 class DroprcamStatusLED(LightEntity):
@@ -35,8 +36,8 @@ class DroprcamStatusLED(LightEntity):
         """Initialize the light."""
         self._ip_address = data.ip_address
         self._session = session
-        self._go2rtc = Go2RtcRestClient(data.session, data.api_url)
-        self._stream_name = data.go2rtc_stream
+        self._data = data
+        self._removed = False
         self._waiting_for_feed = True
         self._command_lock = asyncio.Lock()
         self._attr_unique_id = f"{entry_id}_status_led"
@@ -58,47 +59,58 @@ class DroprcamStatusLED(LightEntity):
         """Return true if light is on."""
         return self._is_on
 
+    async def async_added_to_hass(self) -> None:
+        """Only probe after Home Assistant accepts this enabled entity."""
+        await super().async_added_to_hass()
+        await self.async_update()
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Discard late snapshots and drain any command already on the wire."""
+        self._removed = True
+        self._waiting_for_feed = False
+        async with self._command_lock:
+            await super().async_will_remove_from_hass()
+
     async def async_update(self) -> None:
         """Turn blue once a snapshot proves the configured feed is available."""
         if not self._waiting_for_feed:
             return
-        try:
-            frame = await self._go2rtc.get_jpeg_snapshot(self._stream_name)
-        except (aiohttp.ClientError, Go2RtcClientError, TimeoutError) as err:
-            _LOGGER.debug("Waiting for camera feed: %s", err)
-            return
-        if not frame.startswith(b"\xff\xd8"):
+        frame = await async_snapshot(self._data)
+        if not frame or not frame.startswith(b"\xff\xd8"):
             return
 
         async with self._command_lock:
             # A manual command may have arrived while go2rtc was opening the feed.
-            if self._waiting_for_feed and await self._async_set_color("blue"):
-                self._waiting_for_feed = False
+            if not self._waiting_for_feed or self._removed or self._data.closed:
+                return
+            try:
+                await self._async_set_color("blue")
+            except HomeAssistantError as err:
+                _LOGGER.warning("Automatic LED update failed: %s", err)
+                return
+            self._waiting_for_feed = False
 
-    async def _async_set_color(self, color: str) -> bool:
-        url = f"http://{self._ip_address}:{DEFAULT_HTTP_PORT}/led/{color}"
-        try:
-            async with self._session.get(url, timeout=aiohttp.ClientTimeout(total=5)) as response:
-                if response.status != 200:
-                    _LOGGER.warning("Setting status LED to %s returned HTTP %s", color, response.status)
-                    return False
-        except (aiohttp.ClientError, TimeoutError) as err:
-            _LOGGER.warning("Could not set status LED to %s: %s", color, err)
-            return False
+    async def _async_set_color(self, color: str) -> None:
+        if self._removed or self._data.closed:
+            raise HomeAssistantError("Camera is no longer available")
+        await async_send_control(self._session, self._ip_address, f"led/{color}")
         self._is_on = color != "off"
         if self._is_on:
             self._attr_effect = color
-        return True
 
     async def _async_manual_color(self, color: str) -> None:
         self._waiting_for_feed = False
         async with self._command_lock:
-            if await self._async_set_color(color):
+            await self._async_set_color(color)
+            if not self._removed:
                 self.async_write_ha_state()
 
     async def async_turn_on(self, **kwargs) -> None:
         """Turn the light on with the selected effect."""
-        await self._async_manual_color(kwargs.get(ATTR_EFFECT, self._attr_effect))
+        color = kwargs.get(ATTR_EFFECT, self._attr_effect)
+        if color not in self._attr_effect_list:
+            raise HomeAssistantError("Dropcam Pro v3 supports blue, yellow and red")
+        await self._async_manual_color(color)
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the light off until the next manual turn-on or integration load."""

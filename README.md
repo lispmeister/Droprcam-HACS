@@ -18,8 +18,8 @@ The stock Pro v3 RTSP server accepts one client. Its H.264 stream drops frame bo
 
 ## Features
 - **Camera:** With the default Dropcam HD model, provides the `rtsp://<camera_ip>/stream1` video stream directly, as upstream does. With **Dropcam Pro v3** selected, plays the go2rtc re-encode of `rtsp://<camera_ip>/stream1`, cropped to 1920×896.
-- **Switch:** Provides a toggle for Night Vision (flips IR cut filter and turns on IR LEDs).
-- **Light:** Controls the front status LED. With the default Dropcam HD model, blue, yellow, red and white are available, as upstream. With **Dropcam Pro v3** selected, on integration startup or reload the light turns blue as soon as go2rtc returns its first snapshot, even with no viewer, a manual off or color selection takes precedence for the rest of that integration session, and white is not offered.
+- **Switch:** Provides a toggle for Night Vision (flips IR cut filter and turns on IR LEDs). After setup or reload, the switch shows unknown until the camera confirms a command. The camera has no state readback.
+- **Light:** Controls the front status LED. With the default Dropcam HD model, blue, yellow, red and white are available, as upstream. On **Dropcam Pro v3**, an enabled light turns blue after the first snapshot on startup or reload. A manual off or color selection takes precedence until the next reload. Pro v3 accepts blue, yellow and red. Update HD automations that send white before changing models.
 
 ## Installation
 
@@ -45,8 +45,18 @@ For the camera at 192.168.1.58 the Pro v3 source is:
 ffmpeg:rtsp://192.168.1.58/stream1#video=h264#async#raw=-vf#raw=crop=1920:896:0:0
 ```
 
+Treat **Custom RTSP URL** as privileged configuration. Use a trusted RTSP, RTSPS, HTTP or HTTPS stream. Pro v3 also accepts the `ffmpeg:` prefix with those URLs. Embedded credentials are stored with the configuration and passed to the configured server. Avoid putting secrets in shared diagnostics. Clear a Pro-only source before switching to HD.
+
 A value in **Custom RTSP URL** replaces the source above. On the default model it is used as the stream URL directly. On **Dropcam Pro v3** it is sent to go2rtc unchanged. Paste the string above when you want to set the Pro v3 source explicitly. The string has no spaces. `#raw=-vf` and `#raw=crop=1920:896:0:0` are two ffmpeg arguments, `-vf` and `crop=1920:896:0:0`. Writing them as one value with a space, `#raw=-vf crop=1920:896:0:0`, makes the source fail.
 
 `#video=h264` re-encodes on the Home Assistant host. `#async` stamps each frame with the wall clock so the player advances. The crop keeps the top 1920×896 and drops the smeared rows the Pro v3 encoder does not finish.
 
-To change the model or the source later, open the Droprcam integration and choose **Configure**. Clear the field to return to the built-in source.
+To change the camera address, model or source later, open the Droprcam integration and choose **Configure**. Enter an IPv4 address, a hostname or a bracketed IPv6 address. If an older entry has an `ffmpeg:` source, select Pro v3 or clear the source to use the HD default. Reload the entry if your Home Assistant version does not do so automatically.
+
+If go2rtc restarts, Droprcam checks for a missing stream every 30 seconds and when playback starts or a snapshot fails. A recording in progress may have a gap. Changing profiles ends active recordings, cancels pending WebRTC offers and stops the old playback worker. Your saved preload preference is preserved. If the server cannot confirm producer cleanup, check Home Assistant Repairs.
+
+Failed manual LED and night vision requests raise an error in Home Assistant so automations can detect them. The displayed state reflects the last acknowledged command. A failed hardware operation may have partially changed the camera.
+
+## Credits
+
+*   **[lispmeister](https://github.com/lispmeister)** — Contributed Dropcam Pro v3 support, including go2rtc integration, video stream processing, and model-specific camera controls.

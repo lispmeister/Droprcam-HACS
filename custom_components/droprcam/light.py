@@ -1,18 +1,18 @@
 """Light platform for Droprcam."""
 from importlib import import_module
-import logging
 import aiohttp
 
 from homeassistant.components.light import ColorMode, LightEntity, LightEntityFeature, ATTR_EFFECT
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceInfo
 
-from .const import DOMAIN, is_pro_v3, DEFAULT_HTTP_PORT
+from .const import DOMAIN, is_pro_v3
+from .controls import async_send_control
 
-_LOGGER = logging.getLogger(__name__)
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
@@ -59,28 +59,15 @@ class DroprcamStatusLED(LightEntity):
     async def async_turn_on(self, **kwargs) -> None:
         """Turn the light on."""
         effect = kwargs.get(ATTR_EFFECT, self._attr_effect)
-        
-        url = f"http://{self._ip_address}:{DEFAULT_HTTP_PORT}/led/{effect}"
-        try:
-            async with self._session.get(url) as response:
-                if response.status == 200:
-                    self._is_on = True
-                    self._attr_effect = effect
-                    self.async_write_ha_state()
-                else:
-                    _LOGGER.error("Failed to turn on LED, status: %s", response.status)
-        except Exception as err:
-            _LOGGER.error("Error communicating with camera: %s", err)
+        if effect not in self._attr_effect_list:
+            raise HomeAssistantError("Unsupported Dropcam HD LED effect")
+        await async_send_control(self._session, self._ip_address, f"led/{effect}")
+        self._is_on = True
+        self._attr_effect = effect
+        self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Turn the light off."""
-        url = f"http://{self._ip_address}:{DEFAULT_HTTP_PORT}/led/off"
-        try:
-            async with self._session.get(url) as response:
-                if response.status == 200:
-                    self._is_on = False
-                    self.async_write_ha_state()
-                else:
-                    _LOGGER.error("Failed to turn off LED, status: %s", response.status)
-        except Exception as err:
-            _LOGGER.error("Error communicating with camera: %s", err)
+        await async_send_control(self._session, self._ip_address, "led/off")
+        self._is_on = False
+        self.async_write_ha_state()

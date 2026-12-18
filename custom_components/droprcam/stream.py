@@ -2,8 +2,9 @@
 
 from urllib.parse import urlparse
 
-# Home Assistant's managed go2rtc publishes RTSP on this address.
-# homeassistant.components.go2rtc.server hardcodes it and does not export it.
+# Home Assistant 2026.12 managed go2rtc endpoints. Keep both here so
+# loading the HD profile never installs the optional server's dependencies.
+MANAGED_API_URL = "http://localhost:11984/"
 MANAGED_RTSP_BASE = "rtsp://127.0.0.1:18554"
 EXTERNAL_RTSP_PORT = 8554
 
@@ -47,7 +48,7 @@ def source_stream_name(entry_id: str) -> str:
     return f"droprcam_{entry_id}_src"
 
 
-def playback_rtsp_url(api_url: str, stream_name: str, *, managed_api_url: str) -> str:
+def playback_rtsp_url(api_url: str, stream_name: str, *, managed_api_url: str = MANAGED_API_URL) -> str:
     """Return an RTSP URL PyAV and the WebRTC provider can both open.
 
     The managed server always publishes RTSP on 127.0.0.1:18554. An
@@ -59,6 +60,6 @@ def playback_rtsp_url(api_url: str, stream_name: str, *, managed_api_url: str) -
     if api.hostname == managed.hostname and api.port == managed.port:
         return f"{MANAGED_RTSP_BASE}/{stream_name}"
     if not api.hostname:
-        raise ValueError(f"go2rtc API URL has no host: {api_url}")
+        raise ValueError("go2rtc API URL has no host")
     host = f"[{api.hostname}]" if ":" in api.hostname else api.hostname
     return f"rtsp://{host}:{EXTERNAL_RTSP_PORT}/{stream_name}"
