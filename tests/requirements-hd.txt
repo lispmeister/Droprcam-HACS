@@ -1,0 +1,4 @@
+homeassistant==2024.1.0
+PyTurboJPEG==1.7.1
+ha-av==10.1.1
+numpy==1.26.0
