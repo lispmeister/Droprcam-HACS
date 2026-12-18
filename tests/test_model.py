@@ -30,6 +30,22 @@ class ModelTests(unittest.TestCase):
         self.assertTrue(self.const.is_pro_v3(Entry({"model": "hd"}, {"model": "pro_v3"})))
         self.assertFalse(self.const.is_pro_v3(Entry({"model": "pro_v3"}, {"model": "hd"})))
 
+    def test_config_flow_defaults_to_hd(self):
+        tree = ast.parse((COMPONENT / "config_flow.py").read_text())
+        defaults = [
+            kw.value.id
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "Optional"
+            and node.args
+            and isinstance(node.args[0], ast.Name)
+            and node.args[0].id == "CONF_MODEL"
+            for kw in node.keywords
+            if kw.arg == "default" and isinstance(kw.value, ast.Name)
+        ]
+        self.assertEqual(defaults, ["MODEL_HD", "current_model"])
+
     def test_default_platforms_do_not_import_go2rtc(self):
         for name in ("__init__.py", "camera.py", "light.py", "switch.py", "config_flow.py"):
             source = (COMPONENT / name).read_text()

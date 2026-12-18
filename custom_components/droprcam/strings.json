@@ -6,7 +6,8 @@
         "description": "Enter the IP address of your Droprcam on the local network.",
         "data": {
           "ip_address": "IP Address",
-          "rtsp_url": "Custom RTSP URL"
+          "rtsp_url": "Custom RTSP URL",
+          "model": "Camera model"
         },
         "data_description": {
           "rtsp_url": "Leave blank to use the default Droprcam RTSP stream. Only change this if you are using go2rtc or an ffmpeg proxy."
@@ -15,7 +16,10 @@
     },
     "error": {
       "cannot_connect": "Failed to connect",
-      "unknown": "Unexpected error"
+      "unknown": "Unexpected error",
+      "unsupported_pro": "Dropcam Pro v3 requires Home Assistant 2026.12 or later and go2rtc.",
+      "invalid_source": "Enter a direct RTSP or HTTP stream URL, or clear the field for the model default. Only Pro v3 accepts an ffmpeg: prefix.",
+      "invalid_host": "Enter a camera IP address or hostname."
     },
     "abort": {
       "already_configured": "Device is already configured"
@@ -26,12 +30,30 @@
       "init": {
         "title": "Droprcam Settings",
         "data": {
-          "rtsp_url": "Custom RTSP URL"
+          "rtsp_url": "Custom RTSP URL",
+          "model": "Camera model",
+          "ip_address": "IP address or hostname"
         },
         "data_description": {
           "rtsp_url": "Leave blank to use the default Droprcam RTSP stream. Only change this if you are using go2rtc or an ffmpeg proxy."
         }
       }
+    },
+    "error": {
+      "unsupported_pro": "Dropcam Pro v3 requires Home Assistant 2026.12 or later and go2rtc.",
+      "invalid_source": "Enter a direct RTSP or HTTP stream URL, or clear the field for the model default. Only Pro v3 accepts an ffmpeg: prefix.",
+      "invalid_host": "Enter a camera IP address or hostname."
+    }
+  },
+  "exceptions": {
+    "invalid_settings": {
+      "message": "Open Configure to correct the camera address or clear the custom URL. Select Dropcam Pro v3 for an ffmpeg: source."
+    }
+  },
+  "issues": {
+    "stream_cleanup": {
+      "title": "Check the Droprcam stream in go2rtc",
+      "description": "The server did not confirm removal of {stream}. Check whether the producer is still registered in go2rtc. If you still use this Pro v3 entry, reload it once the server is available. Otherwise remove the unused producer from go2rtc."
     }
   }
 }
