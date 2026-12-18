@@ -1,18 +1,23 @@
 # Changelog
 
-## Unreleased
+## v1.1.4 (2026-12-18)
 
-- Release active recordings and cancel pending WebRTC offers when a camera is removed. Keep Home Assistant's provider selection.
-- Clean up unacknowledged go2rtc registrations and raise a repair notice if the HTTP session closes before cleanup.
-- Report manual camera control failures to automations. Night vision starts unknown until a command succeeds.
+This maintenance release improves camera reloads, recording cleanup and control error reporting. HD remains the default. Pro v3 still requires Home Assistant 2026.12 or later and go2rtc.
 
-- Discard playback and LED work that finishes during removal. Retry transient go2rtc deletion errors before reload and report any producer left behind.
-- Validate stored hosts and model-specific URLs at setup. The Configure dialog can correct the camera address.
+### Upgrading
 
-- Restore missing Pro streams after a go2rtc restart and keep source credentials out of integration error traces.
-- Clean up failed or cancelled setup and stop preloaded playback on removal. Saving a corrected model triggers reload even if Pro setup failed.
-- Check model and source compatibility in both forms. Test the HD profile on Home Assistant 2024.1 without go2rtc.
-- Start automatic Pro LED checks only after the entity is enabled and added. Reject unsupported effects without changing state.
+Update Droprcam in HACS and restart Home Assistant. Existing v1.1.3 camera models and sources carry over. If a saved address or source is rejected, open **Settings → Devices & services → Droprcam → Configure** to correct it. An `ffmpeg:` source requires Pro v3.
+
+### Fixes
+
+- Release recordings, preloaded playback and pending WebRTC offers when removing a camera or changing profiles. Preserve the preload preference.
+- Recover missing Pro streams after go2rtc restarts. Retry cleanup after failed or cancelled setup and report unresolved failures in Home Assistant Repairs. Keep source credentials out of integration error traces.
+- Validate the camera address and source in setup and options. Correcting a failed entry can trigger a reload.
+- Report failed LED and night vision commands to automations. Night vision starts unknown until a command succeeds. Disabled Pro lights no longer schedule automatic updates, and unsupported effects leave state unchanged.
+
+### Verification
+
+Automated tests cover both profiles on Home Assistant 2026.12 and HD on 2024.1. Earlier Pro playback was tested before and after reload. Live testing of these fixes and physical HD validation remain outstanding.
 
 ## v1.1.3 (2026-12-17)
 
